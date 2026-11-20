@@ -7,7 +7,6 @@ import {
   Accordion,
   AccordionSummary,
   AccordionDetails,
-  useTheme,
   CircularProgress,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -30,7 +29,6 @@ const FALLBACK_FAQS = [
 ];
 
 const FAQSection = () => {
-  const theme = useTheme();
   const [expanded, setExpanded] = useState(null);
   const [faqs, setFaqs] = useState(FALLBACK_FAQS);
   const [loading, setLoading] = useState(true);
@@ -120,15 +118,12 @@ const FAQSection = () => {
         overflow: 'hidden',
       }}
     >
-      {/* decorative background using uploaded file path (local path provided) */}
+      {/* decorative background */}
       <Box
         sx={{
           position: 'absolute',
           inset: 0,
-          backgroundImage: `url('/mnt/data/941df691-89b7-425d-8a2a-0e581342dc1e.png')`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          opacity: 0.06,
+          background: 'radial-gradient(circle at 50% 10%, rgba(14, 165, 233, 0.05) 0%, transparent 70%)',
           zIndex: 0,
         }}
       />
@@ -142,6 +137,7 @@ const FAQSection = () => {
         >
           <Typography
             variant="h4"
+            component="h2"
             fontWeight={700}
             align="center"
             sx={{

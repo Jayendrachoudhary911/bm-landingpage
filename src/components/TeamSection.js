@@ -1,4 +1,4 @@
-import { Box, Typography, Avatar, Grid, useTheme } from "@mui/material";
+import { Box, Typography, Grid } from "@mui/material";
 import { motion } from "framer-motion";
 
 import Jayendrachoudhary_pic from "../assets/team/1.jpeg";
@@ -35,8 +35,6 @@ const cardVariants = {
 };
 
 const TeamSection = () => {
-  const theme = useTheme();
-
   return (
     <Box
       id="team"

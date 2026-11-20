@@ -1,5 +1,5 @@
 // src/components/Footer.js
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Box,
   Grid,
@@ -12,7 +12,6 @@ import {
   useMediaQuery,
   CircularProgress,
   Tooltip,
-  IconButton,
 } from "@mui/material";
 import { motion } from "framer-motion";
 import * as MuiIcons from "@mui/icons-material";
@@ -139,15 +138,12 @@ const Footer = () => {
         overflow: "hidden",
       }}
     >
-      {/* subtle decorative background (optional) */}
+      {/* subtle decorative background */}
       <Box
         sx={{
           position: "absolute",
           inset: 0,
-          backgroundImage: `url('/mnt/data/021ffc34-0399-4e71-b967-05199b15ff53.png')`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          opacity: 0.03,
+          background: "radial-gradient(circle at 80% 90%, rgba(56, 189, 248, 0.04) 0%, transparent 60%)",
           zIndex: 0,
           pointerEvents: "none",
         }}

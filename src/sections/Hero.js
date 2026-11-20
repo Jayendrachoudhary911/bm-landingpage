@@ -79,7 +79,7 @@ export default function HeroDark() {
           left: isMobile ? "-450px" : "-300px",
           width: isMobile ? 800 : 1000,
           height: isMobile ? 800 : 1200,
-          background: "radial-gradient(circle, #ff812dff, transparent 70%)",
+          background: "radial-gradient(circle, rgba(45, 185, 255, 0.3), transparent 70%)",
           filter: "blur(120px)",
           animation: `${blobMovement} 20s ease-in-out infinite`,
           opacity: isMobile ? 0.3 : 0.5,
@@ -88,11 +88,11 @@ export default function HeroDark() {
       <Box
         sx={{
           position: "absolute",
-          bottom: "-340px",
+          bottom: "-100px",
           right: isMobile ? "-450px" : "-350px",
           width: isMobile ? 800 : 1200,
           height: isMobile ? 800 : 1200,
-          background: "radial-gradient(circle, #000aff, transparent 70%)",
+          background: "radial-gradient(circle, #6caae775, transparent 70%)",
           filter: "blur(150px)",
           animation: `${blobMovement} 25s ease-in-out infinite`,
           opacity: isMobile ? 0.2 : 0.4,
@@ -140,6 +140,7 @@ export default function HeroDark() {
           >
             <Typography
               variant={isMobile ? "h3" : "h2"}
+              component="h1"
               fontWeight={800}
               sx={{
                 mb: 2,
@@ -265,6 +266,8 @@ export default function HeroDark() {
         <motion.img
           src="/assets/BM-screenshots/18.png"
           alt="App Preview 1"
+          loading="lazy"
+          decoding="async"
           style={{
             position: "absolute",
             bottom: "-80px",
@@ -280,6 +283,8 @@ export default function HeroDark() {
         <motion.img
           src="/assets/BM-screenshots/2.png"
           alt="App Preview 2"
+          loading="lazy"
+          decoding="async"
           style={{
             position: "absolute",
             bottom: isMobile ? "-250px" : "-100px",
@@ -293,7 +298,11 @@ export default function HeroDark() {
         />
         <motion.img
           src="/assets/BM-screenshots/1.png"
-          alt="App Preview 3"
+          alt="BunkMates App Hero Preview"
+          fetchpriority="high"
+          decoding="async"
+          width={isMobile ? "150" : "280"}
+          height={isMobile ? "300" : "580"}
           style={{
             position: "absolute",
             bottom: isMobile ? "-190px" : "-120px",
@@ -308,7 +317,9 @@ export default function HeroDark() {
         />
         <motion.img
           src="/assets/BM-screenshots/17.png"
-          alt="App Preview 3"
+          alt="App Preview 4"
+          loading="lazy"
+          decoding="async"
           style={{
             position: "absolute",
             bottom: isMobile ? "-220px" : "-120px",
@@ -322,7 +333,9 @@ export default function HeroDark() {
         />
         <motion.img
           src="/assets/BM-screenshots/7.png"
-          alt="App Preview 3"
+          alt="App Preview 5"
+          loading="lazy"
+          decoding="async"
           style={{
             position: "absolute",
             bottom: isMobile ? "-320px" : "-120px",
@@ -336,7 +349,9 @@ export default function HeroDark() {
         />
         <motion.img
           src="/assets/BM-screenshots/6.png"
-          alt="App Preview 3"
+          alt="App Preview 6"
+          loading="lazy"
+          decoding="async"
           style={{
             position: "absolute",
             bottom: isMobile ? "-220px" : "-120px",

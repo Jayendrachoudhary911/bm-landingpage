@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  AppBar,
-  Toolbar,
   Typography,
   Stack,
   Button,
@@ -16,17 +14,10 @@ import {
   Divider,
   useMediaQuery,
   Box,
-  Slide,
   ListItemIcon,
   Badge,
-  useScrollTrigger,
   Fade,
   CircularProgress,
-  Tooltip,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
   Paper,
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
@@ -34,27 +25,17 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 import AccountCircle from '@mui/icons-material/AccountCircle';
 import Logout from '@mui/icons-material/Logout';
 import GavelOutlinedIcon from '@mui/icons-material/GavelOutlined';
-import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
-import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
-import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined';
-import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined';
-import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
-import CheckCircleOutlineOutlinedIcon from '@mui/icons-material/CheckCircleOutlineOutlined';
-import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
-import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
-
 import CloseIcon from "@mui/icons-material/Close";
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import NotificationsActiveIcon from "@mui/icons-material/NotificationsActive";
+import AcUnitIcon from "@mui/icons-material/AcUnit";
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
 import ExtensionOutlinedIcon from '@mui/icons-material/ExtensionOutlined';
-import AttachMoneyOutlinedIcon from '@mui/icons-material/AttachMoneyOutlined';
-import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined';
 import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { useTheme } from '@mui/material/styles';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { db } from "../firebase";
 import { collection, onSnapshot, orderBy, query, updateDoc, deleteDoc, doc, arrayUnion } from "firebase/firestore";
 
@@ -63,32 +44,58 @@ import { getAuth, signOut } from "firebase/auth";
 // 👆
 
 import { motion } from "framer-motion";
+import WinterAlertBanner from "./WinterAlertBanner";
+import {
+  WinterNotificationBadge,
+  WinterDrawerDetailsView,
+  WinterNotificationHeader,
+} from "./WinterDrawerTimer";
 
 const itemVariants = {
   hidden: { opacity: 0, y: 15 },
   visible: { opacity: 1, y: 0 },
 };
 
-const Navbar = ({ user }) => {
+export const WINTER_SPECIAL_NOTIF = {
+  id: "winter-special-drop-2026",
+  isSpecialWinterDrop: true,
+  title: "Winter Special Drop Arriving Soon",
+  content: "Exclusive Winter Special drops 10 Dec 2026 at 08:30 PM IST — unlock early-access perks & surprises.",
+  timestamp: new Date("2026-11-20T12:00:00Z"),
+  read: false,
+  readBy: [],
+  type: "announcement",
+};
+
+const Navbar = ({ user: propUser }) => {
+  const authContext = useAuth();
+  const user = propUser !== undefined ? propUser : authContext?.user;
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const navigate = useNavigate();
-  const scrolled = useScrollTrigger({ threshold: 10 });
 
   const [anchorEl, setAnchorEl] = useState(null);
   const [loading, setLoading] = useState(true);
   const [notifDrawerOpen, setNotifDrawerOpen] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
-  const [notifications, setNotifications] = useState([]);
+  const [notifications, setNotifications] = useState([WINTER_SPECIAL_NOTIF]);
   const [selectedNotif, setSelectedNotif] = useState(null);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [isAtHero, setIsAtHero] = useState(true);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [selectedNotifGroup, setSelectedNotifGroup] = useState(null);
 
   const handleMenuOpen = (e) => setAnchorEl(e.currentTarget);
   const handleMenuClose = () => setAnchorEl(null);
 
   const handleMarkAsRead = async (notif) => {
+    if (!notif) return;
+    if (notif.id === "winter-special-drop-2026") {
+      const storageKey = `bm_winter_notif_read_${user?.uid || "guest"}`;
+      localStorage.setItem(storageKey, "true");
+      setNotifications((prev) => [...prev]);
+      return;
+    }
+
     try {
       const notifRef = doc(db, "notifications", notif.id);
 
@@ -97,7 +104,7 @@ const Navbar = ({ user }) => {
         await updateDoc(notifRef, {
           read: true,
         });
-      } else {
+      } else if (user?.uid) {
         // Global notification → add user.uid to readBy array
         await updateDoc(notifRef, {
           readBy: arrayUnion(user.uid),
@@ -109,6 +116,12 @@ const Navbar = ({ user }) => {
   };
 
   const handleDeleteNotification = async (id) => {
+    if (id === "winter-special-drop-2026") {
+      const storageKey = `bm_winter_notif_read_${user?.uid || "guest"}`;
+      localStorage.setItem(storageKey, "true");
+      return;
+    }
+
     try {
       await deleteDoc(doc(db, "notifications", id));
     } catch (err) {
@@ -118,25 +131,13 @@ const Navbar = ({ user }) => {
 
   useEffect(() => {
     const handleScroll = () => {
-      const heroSection = document.querySelector("#hero");
-      if (!heroSection) return;
-
-      const heroBottom = heroSection.getBoundingClientRect().bottom;
-      setIsAtHero(heroBottom > 80); // adjust 80 for sensitivity
+      setIsScrolled(window.scrollY > 20);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll(); // initial check
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
-  const handleOpenDialog = async (notif) => {
-    if (!notif.read) {
-      await handleMarkAsRead(notif);
-    }
-    setSelectedNotif(notif);
-    setDialogOpen(true);
-  };
 
   const handleCloseDialog = () => {
     setDialogOpen(false);
@@ -144,6 +145,14 @@ const Navbar = ({ user }) => {
   };
 
   useEffect(() => {
+    // If user is NOT logged in: only the upcoming special winter drop alert notification is displayed
+    if (!user) {
+      setNotifications([WINTER_SPECIAL_NOTIF]);
+      setLoading(false);
+      return;
+    }
+
+    // If user IS logged in: all notifications displayed below the winter special notification
     const q = query(collection(db, "notifications"), orderBy("timestamp", "desc"));
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const data = snapshot.docs
@@ -152,9 +161,9 @@ const Navbar = ({ user }) => {
           ...doc.data(),
           readBy: doc.data().readBy || [],
         }))
-        .filter((notif) => !notif.uid || notif.uid === user.uid);
+        .filter((notif) => (!notif.uid || notif.uid === user.uid) && notif.id !== "winter-special-drop-2026");
 
-      // ✅ Group by senderId
+      // Group by senderId
       const grouped = Object.values(
         data.reduce((acc, notif) => {
           const key = notif.senderId || notif.id;
@@ -167,12 +176,12 @@ const Navbar = ({ user }) => {
         }, {})
       );
 
-      setNotifications(grouped);
+      setNotifications([WINTER_SPECIAL_NOTIF, ...grouped]);
       setLoading(false);
     });
 
     return () => unsubscribe();
-  }, [user?.uid]);
+  }, [user?.uid, user]);
 
 
   // 👇 UPDATED LOGOUT FUNCTION
@@ -190,8 +199,14 @@ const Navbar = ({ user }) => {
   };
   // 👆
 
-  const isNotificationRead = (notif) =>
-    notif.uid ? notif.read : notif.readBy?.includes(user.uid);
+  const isNotificationRead = (notif) => {
+    if (!notif) return true;
+    if (notif.id === "winter-special-drop-2026") {
+      const storageKey = `bm_winter_notif_read_${user?.uid || "guest"}`;
+      return localStorage.getItem(storageKey) === "true";
+    }
+    return notif.uid ? notif.read : Boolean(user?.uid && notif.readBy?.includes(user.uid));
+  };
 
 
   const navLinks = [
@@ -204,37 +219,61 @@ const Navbar = ({ user }) => {
 
 
   return (
-    <Box
-      sx={{
-        position: "fixed",
-        top: 20,
-        left: "50%",
-        transform: "translateX(-50%)",
-        width: "90%",
-        maxWidth: "1200px",
-        zIndex: 1000,
-        borderRadius: "999px",
-        backdropFilter: "blur(10px)",
-        backgroundColor: isAtHero
-          ? "transparent"
-          : "rgba(0, 0, 0, 0.85)",
-        boxShadow: isAtHero
-          ? "none"
-          : "0 8px 20px rgba(0,0,0,0.25)",
-        border: isAtHero ? "1px solid transparent" : "1px solid rgba(255,255,255,0.1)",
-        transition: "all 0.4s ease-in-out",
-        py: 1,
-        px: 3,
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-      }}
-    >
-
+    <>
+      {/* Fixed Header: Holds Navbar and Winter Alert Banner below it */}
+      <Box
+        sx={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          right: 0,
+          zIndex: 1000,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          pointerEvents: "none",
+          pt: { xs: 1.5, sm: 2 },
+          px: 2,
+        }}
+      >
+        {/* Floating Navbar Pill */}
+        <Box
+          sx={{
+            pointerEvents: "auto",
+            width: "100%",
+            maxWidth: "1200px",
+            borderRadius: "30px",
+            backdropFilter: isScrolled ? "blur(10px)" : "none",
+            backgroundColor: isScrolled
+              ? "rgba(0, 0, 0, 0.6)"
+              : "transparent",
+            boxShadow: isScrolled
+              ? "0 8px 20px rgba(0,0,0,0.25)"
+              : "none",
+            border: isScrolled ? "1px solid rgba(255,255,255,0.1)" : "1px solid transparent",
+            transition: "all 0.4s ease-in-out",
+            py: 1,
+            px: 1,
+            display: "flex",
+            flexDirection: 'column',
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+<Box
+  sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            width: "100%",
+            maxWidth: "1200px",
+            px: 0.5,
+  }}
+>
       <Typography
         variant="h6"
         fontWeight="bold"
-        sx={{ cursor: 'pointer', color: "#fff" }}
+        sx={{ cursor: 'pointer', color: "#fff", px: 1 }}
         onClick={() => navigate('/')}
       >
         BunkMates
@@ -377,6 +416,7 @@ const Navbar = ({ user }) => {
                 sx={{
                   color: "#fff",
                   borderColor: "rgba(255,255,255,0.3)",
+                  borderRadius: '20px',
                   '&:hover': { borderColor: "#90caf9", background: "rgba(144,202,249,0.1)" },
                 }}
                 onClick={() => navigate('/login')}
@@ -386,9 +426,11 @@ const Navbar = ({ user }) => {
               <Button
                 variant="contained"
                 sx={{
-                  background: "linear-gradient(45deg, #42a5f5, #478ed1)",
-                  color: "#fff",
-                  '&:hover': { background: "linear-gradient(45deg, #64b5f6, #4fc3f7)" },
+                  background: "linear-gradient(45deg, #fcfcfc, #95dcff)",
+                  color: "#000000",
+                  borderRadius: '20px',
+                  transition: 'background 0.3s ease-in-out',
+                  '&:hover': { background: "linear-gradient(45deg, #4ccfff, #ffffff )" },
                 }}
                 onClick={() => navigate('/signup')}
               >
@@ -419,6 +461,13 @@ const Navbar = ({ user }) => {
           }
         </Stack>
       )}
+</Box>
+        <WinterAlertBanner user={user} />
+
+        </Box>
+
+        {/* Winter Special Alert Banner below the navbar - displayed on every page */}
+      </Box>
 
       {/* Mobile Drawer (Menu) */}
       <SwipeableDrawer
@@ -707,6 +756,10 @@ const Navbar = ({ user }) => {
                       // Close any open menus/drawers first
                       handleMenuClose?.();
 
+                      if (!isNotificationRead(notif)) {
+                        handleMarkAsRead(notif);
+                      }
+
                       // If the notification contains grouped messages (array of multiple items)
                       if (notif.groupedMessages && notif.groupedMessages.length > 1) {
                         setSelectedNotif(notif);              // main grouped notification (header)
@@ -738,7 +791,16 @@ const Navbar = ({ user }) => {
                     }}
                   >
                     <ListItemIcon sx={{ minWidth: 36 }}>
-                      {notif.type === "chat" && notif.senderPhotoURL ? (
+                      {notif.isSpecialWinterDrop ? (
+                        <Badge
+                          color="error"
+                          variant="dot"
+                          invisible={isNotificationRead(notif)}
+                          overlap="circular"
+                        >
+                          <AcUnitIcon sx={{ color: "#38bdf8" }} fontSize="small" />
+                        </Badge>
+                      ) : notif.type === "chat" && notif.senderPhotoURL ? (
                         <Avatar
                           src={notif.senderPhotoURL}
                           alt={notif.senderName || "User"}
@@ -777,12 +839,13 @@ const Navbar = ({ user }) => {
                               ? `${notif.groupedMessages.length} new messages`
                               : notif.content?.slice(0, 60) || ""}
                           </Typography>
+                          {notif.isSpecialWinterDrop && <WinterNotificationBadge />}
                         </Box>
                       }
                       secondary={
                         <Typography
                           variant="caption"
-                          sx={{ color: "rgba(255,255,255,0.4)" }}
+                          sx={{ color: "rgba(255,255,255,0.4)", mt: 0.5, display: "block" }}
                         >
                           {new Date(
                             notif.timestamp?.toDate?.() || notif.timestamp
@@ -862,40 +925,57 @@ const Navbar = ({ user }) => {
           />
         </Box>
 
-        {/* Header */}
-        <Typography
-          variant="h5"
-          sx={{
-            fontWeight: "bold",
-            color: "#fff",
-            mb: 1,
-          }}
-        >
-          {selectedNotif?.type === "chat"
-            ? selectedNotif?.senderName || "Messages"
-            : selectedNotif?.title}
-        </Typography>
+        {/* Header (Hidden for Winter Special Drop since WinterNotificationHeader handles it) */}
+        {!selectedNotif?.isSpecialWinterDrop && (
+          <>
+            <Typography
+              variant="h5"
+              sx={{
+                fontWeight: "bold",
+                color: "#fff",
+                mb: 1,
+              }}
+            >
+              {selectedNotif?.type === "chat"
+                ? selectedNotif?.senderName || "Messages"
+                : selectedNotif?.title}
+            </Typography>
 
-        <Typography
-          variant="caption"
-          sx={{ color: "rgba(255,255,255,0.5)", mb: 2 }}
-        >
-          {selectedNotif?.timestamp &&
-            new Date(
-              selectedNotif.timestamp.toDate?.() || selectedNotif.timestamp
-            ).toLocaleString()}
-        </Typography>
+            <Typography
+              variant="caption"
+              sx={{ color: "rgba(255,255,255,0.5)", mb: 2 }}
+            >
+              {selectedNotif?.timestamp &&
+                new Date(
+                  selectedNotif.timestamp.toDate?.() || selectedNotif.timestamp
+                ).toLocaleString()}
+            </Typography>
+          </>
+        )}
 
         {/* Body Section */}
         <Box
           sx={{
             flex: 1,
             overflowY: "auto",
-            maxHeight: "55vh",
+            maxHeight: selectedNotif?.isSpecialWinterDrop ? "70vh" : "55vh",
             pr: 1,
           }}
         >
-          {selectedNotifGroup ? (
+          {selectedNotif?.isSpecialWinterDrop ? (
+            <Box>
+              <WinterNotificationHeader
+                timestamp={
+                  selectedNotif?.timestamp
+                    ? new Date(
+                        selectedNotif.timestamp.toDate?.() || selectedNotif.timestamp
+                      ).toLocaleString()
+                    : undefined
+                }
+              />
+              <WinterDrawerDetailsView user={user} />
+            </Box>
+          ) : selectedNotifGroup ? (
             <List sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
               {selectedNotifGroup.map((msg, i) => (
                 <Paper
@@ -944,56 +1024,57 @@ const Navbar = ({ user }) => {
           )}
         </Box>
 
-        {/* Footer - Delete Button */}
-        <Box
-          sx={{
-            position: "fixed",
-            bottom: 10,
-            left: 0,
-            px: 2,
-            width: "100%",
-          }}
-        >
-          <Button
-            fullWidth
-            startIcon={<DeleteOutlineIcon />}
-            onClick={() => {
-              if (selectedNotifGroup) {
-                selectedNotifGroup.forEach((msg) =>
-                  handleDeleteNotification(msg.id)
-                );
-              } else {
-                handleDeleteNotification(selectedNotif.id);
-              }
-              handleCloseDialog();
-            }}
-            color="error"
-            variant="outlined"
+        {/* Footer - Delete Button (hidden for special winter drop notification) */}
+        {!selectedNotif?.isSpecialWinterDrop && (
+          <Box
             sx={{
-              fontWeight: 600,
-              borderRadius: 12,
-              borderColor: "rgba(255,0,0,0.4)",
-              backgroundColor: "rgba(255,0,0,0.1)",
-              color: "#ff6b6b",
+              position: "fixed",
+              bottom: 10,
+              left: 0,
               px: 2,
-              py: 1,
-              textTransform: "none",
-              transition: "all 0.3s ease",
-              "&:hover": {
-                backgroundColor: "#ff1744",
-                color: "#fff",
-                borderColor: "#ff1744",
-                boxShadow: "0 0 10px rgba(255,0,0,0.3)",
-              },
+              width: "100%",
             }}
           >
-            Delete
-          </Button>
-        </Box>
+            <Button
+              fullWidth
+              startIcon={<DeleteOutlineIcon />}
+              onClick={() => {
+                if (selectedNotifGroup) {
+                  selectedNotifGroup.forEach((msg) =>
+                    handleDeleteNotification(msg.id)
+                  );
+                } else {
+                  handleDeleteNotification(selectedNotif.id);
+                }
+                handleCloseDialog();
+              }}
+              color="error"
+              variant="outlined"
+              sx={{
+                fontWeight: 600,
+                borderRadius: 12,
+                borderColor: "rgba(255,0,0,0.4)",
+                backgroundColor: "rgba(255,0,0,0.1)",
+                color: "#ff6b6b",
+                px: 2,
+                py: 1,
+                textTransform: "none",
+                transition: "all 0.3s ease",
+                "&:hover": {
+                  backgroundColor: "#ff1744",
+                  color: "#fff",
+                  borderColor: "#ff1744",
+                  boxShadow: "0 0 10px rgba(255,0,0,0.3)",
+                },
+              }}
+            >
+              Delete
+            </Button>
+          </Box>
+        )}
       </SwipeableDrawer>
 
-
-    </Box>
+    </>
   );
 };
 

@@ -25,7 +25,6 @@ const AboutBunkMate = () => (
       mx: "auto",
       my: 4,
       maxWidth: "1000px",
-      boxShadow: "none",
       color: "#fff",
     }}
   >

@@ -101,9 +101,6 @@ const ProfilePage = () => {
   const [friendsUIDs, setFriendsUIDs] = useState([]);
   const [friendsInfo, setFriendsInfo] = useState([]);
   const [trips, setTrips] = useState([]);
-  const [issues, setIssues] = useState([]);
-  const [feedback, setFeedback] = useState([]);
-  const [reports, setReports] = useState([]);
 
   // Auth state and real-time user doc fetch
   useEffect(() => {
@@ -196,14 +193,6 @@ const ProfilePage = () => {
       if (userSnap.exists()) {
         const data = userSnap.data();
         setUserType(data.type || "Regular");
-        if (["Dev Beta", "Beta"].includes(data.type)) {
-          const issuesSnap = await getDoc(doc(db, "meta", "issues"));
-          const feedbackSnap = await getDoc(doc(db, "meta", "feedback"));
-          const reportsSnap = await getDoc(doc(db, "meta", "reports"));
-          setIssues(issuesSnap.data()?.items || []);
-          setFeedback(feedbackSnap.data()?.items || []);
-          setReports(reportsSnap.data()?.items || []);
-        }
       }
     };
     fetchUserTypeAndMeta();
@@ -354,9 +343,8 @@ const ProfilePage = () => {
                 background: "rgba(30, 30, 30, 0.8)",
                 boxShadow: "0 4px 30px rgba(0, 0, 0, 0.2)",
                 border: "1px solid rgba(255, 255, 255, 0.1)",
-                maxWidth: 610,
                 overflowX: "auto",
-                maxWidth: 380,
+                maxWidth: { xs: 380, sm: 610 },
               }}
             >
               <Tabs

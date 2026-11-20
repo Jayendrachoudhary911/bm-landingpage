@@ -65,15 +65,19 @@ const ContactSection = () => {
         uid: uid,
       });
 
+      const serviceId = process.env.REACT_APP_EMAILJS_SERVICE_ID || "service_y1409lk";
+      const templateId = process.env.REACT_APP_EMAILJS_TEMPLATE_ID || "template_2ap83c9";
+      const publicKey = process.env.REACT_APP_EMAILJS_PUBLIC_KEY || "-gCY06CnBGzAFg-Af";
+
       await emailjs.send(
-        "service_y1409lk",
-        "template_2ap83c9",
+        serviceId,
+        templateId,
         {
           name: form.name,
           email: form.email,
           message: form.message,
         },
-        "-gCY06CnBGzAFg-Af"
+        publicKey
       );
 
       const notifRef = doc(collection(db, "notifications"));
@@ -183,6 +187,7 @@ const ContactSection = () => {
           >
             <Typography
               variant="h4"
+              component="h2"
               fontWeight={700}
               textAlign="center"
               sx={{

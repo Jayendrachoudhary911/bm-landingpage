@@ -264,15 +264,12 @@ const FeaturesSection = () => {
         overflow: "hidden",
       }}
     >
-      {/* decorative background: local uploaded image path (will be transformed to url by your tooling) */}
+      {/* decorative background */}
       <Box
         sx={{
           position: "absolute",
           inset: 0,
-          backgroundImage: `url('/mnt/data/1a3c2e37-3c3f-498c-a6fd-2a4cf27635d4.png')`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          opacity: 0.06,
+          background: "radial-gradient(circle at 50% 50%, rgba(20, 20, 30, 0.5) 0%, #000000 100%)",
           zIndex: 0,
         }}
       />
@@ -280,6 +277,7 @@ const FeaturesSection = () => {
       <Container sx={{ position: "relative", zIndex: 1 }}>
         <Typography
           variant="h3"
+          component="h2"
           fontWeight={700}
           align="center"
           gutterBottom

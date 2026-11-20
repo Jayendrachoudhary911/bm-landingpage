@@ -6,25 +6,14 @@ import {
   Avatar,
   Button,
   Paper,
-  Chip,
-  Divider,
-  Rating, // Keep this
-  SwipeableDrawer,
-  IconButton,
+  Rating,
   TextField,
   Stack,
   CircularProgress,
   Snackbar,
   Alert,
-  Collapse,
-  useMediaQuery,
-  useTheme,
 } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
 import SendIcon from "@mui/icons-material/Send";
-import InstallMobileIcon from "@mui/icons-material/InstallMobile";
-import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
 import { db, auth } from "../firebase";
 import {
   collection,
@@ -33,25 +22,13 @@ import {
   query,
   orderBy,
   onSnapshot,
-  doc,
 } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth"; 
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import ExpandLessIcon from "@mui/icons-material/ExpandLess";
-import Navbar from "../components/Navbar";
 
 // Reviews collection path: now directly under the root of Firestore
 const REVIEWS_COLLECTION_PATH = ["reviews"];
 
-export default function DownloadPage() { // Component name updated
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  const navigate = useNavigate();
-
-  const [deferredPrompt, setDeferredPrompt] = useState(null);
-  const [previewImage, setPreviewImage] = useState(null);
-  const [aboutOpen, setAboutOpen] = useState(false);
-
+export default function DownloadPage() {
   // --- Firebase Auth State Management ---
   const [currentUser, setCurrentUser] = useState(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
@@ -74,128 +51,6 @@ export default function DownloadPage() { // Component name updated
   const [newText, setNewText] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [toast, setToast] = useState({ open: false, severity: "success", message: "" });
-  const [expanded, setExpanded] = useState(false);
-
-  // Fields pulled from Firestore's app_metadata/download_page
-  const [appVersionInfo, setAppVersionInfo] = useState(null);
-  const [whatsNew, setWhatsNew] = useState(null);
-  const [loadingPageMeta, setLoadingPageMeta] = useState(true);
-
-  // Listen for PWA beforeinstallprompt
-  useEffect(() => {
-    const handler = (e) => {
-      e.preventDefault();
-      setDeferredPrompt(e);
-    };
-    window.addEventListener("beforeinstallprompt", handler);
-    return () => window.removeEventListener("beforeinstallprompt", handler);
-  }, []);
-
-  const handleInstallClick = async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    try {
-      await deferredPrompt.userChoice;
-    } catch {
-      // ignore
-    }
-    setDeferredPrompt(null);
-  };
-
-  const handleExternalDownload = () => {
-    // file link for APK — keep your existing path or update if needed
-    window.open("/assets/application/BunkMates_Beta.apk", "_blank");
-  };
-
-  // Robust parser for app_version object in Firestore:
-  function parseAppVersionObject(obj) {
-    if (!obj || typeof obj !== "object") return null;
-
-    // normalize keys -> lowercase trimmed
-    const entries = Object.entries(obj)
-      .filter(([, v]) => typeof v === "string" && v.trim() !== "")
-      .map(([k, v]) => [String(k).trim(), String(v).trim()]);
-
-    if (entries.length === 0) return null;
-
-    // helper to find key that contains substring
-    const findByKeySub = (subs) => {
-      const key = entries.find(([k]) => subs.some((s) => k.toLowerCase().includes(s)));
-      return key ? key[1] : null;
-    };
-
-    const appV =
-      findByKeySub(["app version", "app_version", "app-version", "apk version", "apk_version"]) ||
-      findByKeySub(["version", "app"]) ||
-      (entries[0] ? entries[0][1] : null);
-
-    const buildV =
-      findByKeySub(["build version", "build_version", "build-version", "build"]) ||
-      findByKeySub(["beta", "build"]) ||
-      (entries.length > 1 ? entries[1][1] : null);
-
-    return {
-      app_version: appV ?? null,
-      build_version: buildV ?? null,
-      raw: obj,
-    };
-  }
-
-  // --- Realtime: listen to app_metadata/download_page doc for app_version & whats_new
-  useEffect(() => {
-    setLoadingPageMeta(true);
-    const docRef = doc(db, "app_metadata", "download_page");
-    const unsub = onSnapshot(
-      docRef,
-      (snap) => {
-        if (!snap.exists()) {
-          setAppVersionInfo(null);
-          setWhatsNew(null);
-          setLoadingPageMeta(false);
-          return;
-        }
-        const data = snap.data();
-
-        // parse app_version field robustly
-        if (data?.app_version) {
-          const parsed = parseAppVersionObject(data.app_version);
-          setAppVersionInfo(parsed);
-        } else {
-          setAppVersionInfo(null);
-        }
-
-        // whats_new — expected to be an array of objects with title and description (array)
-        if (Array.isArray(data?.whats_new) && data.whats_new.length > 0) {
-          const normalized = data.whats_new.map((entry) => {
-            if (typeof entry === "string") {
-              return { title: entry, description: [] };
-            }
-            return {
-              title: entry.title ?? entry.name ?? "What's new",
-              description: Array.isArray(entry.description)
-                ? entry.description
-                : typeof entry.description === "string"
-                ? [entry.description]
-                : [],
-            };
-          });
-          setWhatsNew(normalized);
-        } else {
-          setWhatsNew(null);
-        }
-
-        setLoadingPageMeta(false);
-      },
-      (err) => {
-        console.error("Failed to load download_page metadata:", err);
-        setAppVersionInfo(null);
-        setWhatsNew(null);
-        setLoadingPageMeta(false);
-      }
-    );
-
-    return () => unsub();
-  }, []);
 
   // --- Reviews listener (top-level 'reviews' collection) ---
   useEffect(() => {
@@ -229,8 +84,8 @@ export default function DownloadPage() { // Component name updated
   const handleSubmitReview = async () => {
     // Prevent submission while auth state is being determined
     if (isAuthLoading) {
-        setToast({ open: true, severity: "info", message: "Checking sign-in status, please wait." });
-        return;
+      setToast({ open: true, severity: "info", message: "Checking sign-in status, please wait." });
+      return;
     }
     
     const current = auth.currentUser;
@@ -238,6 +93,7 @@ export default function DownloadPage() { // Component name updated
       setToast({ open: true, severity: "warning", message: "Please sign in to submit a review." });
       return;
     }
+
     if (!newText.trim()) {
       setToast({ open: true, severity: "warning", message: "Write a short review first." });
       return;
@@ -266,40 +122,6 @@ export default function DownloadPage() { // Component name updated
     }
   };
 
-  // Fallback content for whats new / app version
-  const FALLBACK_WHATS_NEW = [
-    {
-      title: "✨ Trips & Itineraries",
-      description: [
-        "Plan, create, and manage detailed trips effortlessly.",
-        "Offline trip viewing & caching support.",
-      ],
-    },
-    {
-      title: "💬 Chats & Group Rooms",
-      description: ["Real-time private & group messaging powered by Firestore."],
-    },
-  ];
-
-  const FALLBACK_APP_VERSION = {
-    app_version: "1.0.31",
-    build_version: "Beta_1.10.1.012",
-  };
-
-  // compute render values
-  const whatsNewToRender = !loadingPageMeta && whatsNew && whatsNew.length ? whatsNew : FALLBACK_WHATS_NEW;
-  const parsedAppVersion = !loadingPageMeta && appVersionInfo ? appVersionInfo : { app_version: FALLBACK_APP_VERSION.app_version, build_version: FALLBACK_APP_VERSION.build_version };
-
-  // badge text
-  const versionBadgeText = (() => {
-    const appV = parsedAppVersion?.app_version;
-    const buildV = parsedAppVersion?.build_version;
-    if (appV && buildV) return `App Version: v${appV} · Build Version: ${buildV}`;
-    if (appV) return `v${appV}`;
-    if (buildV) return `${buildV}`;
-    return "vN/A";
-  })();
-
   // Determine if the submit button should be disabled globally
   const isSubmitDisabled = submitting || isAuthLoading || !newText.trim();
 
@@ -311,23 +133,18 @@ export default function DownloadPage() { // Component name updated
         color: "#fff",
       }}
     >
-
-
       <Container maxWidth="md" sx={{ py: 6, zIndex: 9, position: "relative" }}>
-
-
         {/* Reviews */}
         <Typography variant="h6" fontWeight={700} gutterBottom>Reviews</Typography>
         <Paper sx={{ p: 3, mb: 3, borderRadius: 3, background: "#11111185" }}>
           <Stack spacing={1}>
             <Box display="flex" justifyContent="space-between" alignItems="center">
-              {/* === CHANGE 1: Add precision={0.5} for user input Rating === */}
               <Rating 
                 value={newRating} 
                 onChange={(e, v) => setNewRating(v || 0)} 
                 sx={{ color: "#ffd700" }} 
                 disabled={isAuthLoading || !currentUser} 
-                precision={0.5} // <-- Added for half-star input
+                precision={0.5}
               />
               <Button 
                 variant="contained" 
@@ -370,13 +187,12 @@ export default function DownloadPage() { // Component name updated
                 </Avatar>
                 <Box>
                   <Typography variant="body2" fontWeight={600} sx={{ color: "#fff" }}>{review.userName || "Anonymous"}</Typography>
-                  {/* === CHANGE 2: Add precision={0.5} for display Rating === */}
                   <Rating 
                     value={review.rating || 0} 
                     size="small" 
                     readOnly 
                     sx={{ color: "#ffd700" }} 
-                    precision={0.5} // <-- Added for half-star display
+                    precision={0.5}
                   />
                 </Box>
               </Box>

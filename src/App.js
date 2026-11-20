@@ -8,15 +8,15 @@ import ProfilePage from './pages/ProfilePage';
 import DownloadPage from './pages/download';
 import { AuthProvider } from './context/AuthContext';
 import { AnimatePresence } from 'framer-motion';
-import TimerGate from './elements/TimerGate';
-import SecretPage from './pages/secret';
+import WinterSnowEffect from './components/WinterSnowEffect';
 import DummyReview from './pages/dummy_reviews';
 
 function App() {
   return (
     <Router>
       <AuthProvider>
-          <AnimatePresence mode="wait">
+        <WinterSnowEffect />
+        <AnimatePresence mode="wait">
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/login" element={<LoginPage />} />

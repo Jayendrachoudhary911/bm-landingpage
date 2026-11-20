@@ -1,7 +1,6 @@
 import React, { useEffect } from "react";
 import AboutHero from "../components/AboutHero";
 import AboutBunkMate from "../components/AboutBunkMates";
-import TeamSection from "../components/TeamSection";
 import ContactSection from "../components/ContactSection";
 import Footer from "../components/Footer";
 import { Box } from "@mui/material";

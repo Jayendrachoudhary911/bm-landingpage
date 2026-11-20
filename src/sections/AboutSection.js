@@ -79,18 +79,18 @@ const AboutSection = () => {
         alignItems: 'center',
       }}
     >
-      {/* Background image: using uploaded file path you provided */}
-      <Box
+      {/* Background image: using bundled asset */}
+      {/* <Box
         sx={{
           position: 'absolute',
           inset: 0,
-          backgroundImage: `url('/mnt/data/941df691-89b7-425d-8a2a-0e581342dc1e.png')`,
+          backgroundImage: `url('/assets/BunkMates_about.png')`,
           backgroundSize: 'cover',
           backgroundPosition: 'center bottom',
           zIndex: 0,
           opacity: 0.15,
         }}
-      />
+      /> */}
 
       <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 2, px: 6 }}>
         <Stack
@@ -108,6 +108,7 @@ const AboutSection = () => {
           >
             <Typography
               variant="h3"
+              component="h2"
               fontWeight={700}
               mb={2}
               sx={{

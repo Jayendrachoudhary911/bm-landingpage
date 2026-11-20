@@ -179,17 +179,6 @@ const UserForm = ({ onSubmissionSuccess }) => {
         }
     };
 
-    const inputStyle = {
-        padding: "0.8rem",
-        borderRadius: "0.5rem",
-        border: "1px solid #00bfff",
-        background: "rgba(255,255,255,0.1)",
-        color: "#fff",
-        fontSize: "1rem",
-        outline: "none",
-        boxShadow: "0 0 6px rgba(0,191,255,0.3)",
-    };
-
     return (
 <motion.form
   onSubmit={handleSubmit}
@@ -303,7 +292,6 @@ const UserForm = ({ onSubmissionSuccess }) => {
 // --- Timer ---
 const Timer = ({ timeLeft }) => {
     const { isMobile } = useScreenSize();
-    const isEnded = Object.values(timeLeft).every(val => val === 0);
 
     const containerStyle = {
         display: "flex",
