@@ -1,8 +1,3 @@
 # https://www.robotstxt.org/robotstxt.html
 User-agent: *
-Allow: /
-Disallow: /secret
-Disallow: /profile
-
-# Host & Sitemap
-Sitemap: https://bunk-mates.vercel.app/sitemap.xml
+Disallow:

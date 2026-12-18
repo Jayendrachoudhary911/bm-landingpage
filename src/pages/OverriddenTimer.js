@@ -142,6 +142,7 @@ const PasswordBox = ({ onSuccess, onBack }) => {
   const [encryptPhase, setEncryptPhase] = useState(false);
   const [correctPassword, setCorrectPassword] = useState("");
   const [adminPassword, setAdminPassword] = useState("");
+  const [loading, setLoading] = useState(true);
 
   const { isMobile } = useScreenSize();
 
@@ -158,6 +159,8 @@ const PasswordBox = ({ onSuccess, onBack }) => {
         }
       } catch (err) {
         setError("Failed to fetch password.");
+      } finally {
+        setLoading(false);
       }
     };
     fetchPassword();
@@ -488,6 +491,7 @@ const OverriddenTimer = () => {
   const [timeLeft, setTimeLeft] = useState(getTimeLeft());
   const [timerEnded, setTimerEnded] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [bgPulse, setBgPulse] = useState(false);
   const { isMobile } = useScreenSize(); // Use screen size in main component
 
   useEffect(() => {
@@ -517,6 +521,11 @@ const OverriddenTimer = () => {
       }
     }, 1000);
     return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    const pulseInterval = setInterval(() => setBgPulse((prev) => !prev), 4000);
+    return () => clearInterval(pulseInterval);
   }, []);
 
 // ...existing code...

@@ -14,12 +14,21 @@ export function AuthProvider({ children }) {
     });
 
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (user) => {
-            setState({
-                user,
-                loading: false
-            });
-        });
+        const unsubscribe = onAuthStateChanged(
+            auth,
+            (user) => {
+                setState({
+                    user,
+                    loading: false
+                });
+            },
+            () => {
+                setState({
+                    user: null,
+                    loading: false
+                });
+            }
+        );
 
         return () => unsubscribe();
     }, []);
